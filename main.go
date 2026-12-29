@@ -4,12 +4,12 @@ import "fmt"
 
 func main() {
 	name := "V"
-	var learnTime float64
-	var done bool
-	learnTime = 5.0
-	fmt.Printf("Hello %v\n", name)
+	learnTime := 5.0
+	done:=false
 	if learnTime > 3 {
 		done = true
-		fmt.Println("Done?", done)
 	}
+	fmt.Printf("Name: %v\n", name)
+	fmt.Println("Duration of study", learnTime)
+	fmt.Println("Have finished studying today?", done)
 }
