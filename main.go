@@ -33,3 +33,24 @@ func printSum(n int) {
 	}
 	fmt.Println("From 1 plus", n, "=", sumTo(n))
 }
+
+func sumAll(nums []int) int {
+	sum := 0
+	for _, v := range nums {
+		sum += v
+	}
+	return sum
+}
+
+func maxNum(nums []int) (int, bool) {
+	if len(nums) == 0 {
+		return 0, false
+	}
+	max := nums[0]
+	for _, v := range nums[1:] {
+		if v > max {
+			max = v
+		}
+	}
+	return max, true
+}
