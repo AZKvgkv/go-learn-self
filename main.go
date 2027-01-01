@@ -3,6 +3,8 @@ package main
 import (
 	"errors"
 	"fmt"
+
+	"github.com/AZKvgkv/go-learn-self/mathutil"
 )
 
 func main() {
@@ -65,14 +67,14 @@ func main() {
 	mytask := Task{Title: "Did u study today?", Done: true}
 	checkProgress(mytask)
 
-	if res, err := divide(3.0, 5.0); err != nil {
+	if res, err := mathutil.Divide(3.0, 5.0); err != nil {
 		fmt.Println("Divide failed:", err)
 	} else {
 		fmt.Println("The divide result is:", res)
 	}
 
-	if res, err := divide(3.0, 0); err != nil {
-		if errors.Is(err, ErrDivideByZero) {
+	if res, err := mathutil.Divide(3.0, 0); err != nil {
+		if errors.Is(err, mathutil.ErrDivideByZero) {
 			fmt.Println("Matched ErrDivideByZero!")
 		} else {
 			fmt.Println("Divide failed:", err)
@@ -180,13 +182,4 @@ type Task struct {
 
 func (t Task) IsFinished() bool {
 	return t.Done
-}
-
-var ErrDivideByZero = errors.New("cannot divide by zero")
-
-func divide(a, b float64) (float64, error) {
-	if b == 0 {
-		return 0, fmt.Errorf("divide %v by %v: %w", a, b, ErrDivideByZero)
-	}
-	return a / b, nil
 }
