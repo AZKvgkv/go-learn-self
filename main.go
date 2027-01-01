@@ -1,6 +1,9 @@
 package main
 
-import "fmt"
+import (
+	"errors"
+	"fmt"
+)
 
 func main() {
 	// Lesson 1: variables and basic types.
@@ -55,31 +58,31 @@ func main() {
 	fmt.Println(gs.LearnTime)
 	fmt.Println(gs.IsFinished())
 	fmt.Println(gs.CurrentLesson)
+
+	// Lesson 5: interfaces and error handling.
+	checkProgress(s)
+	checkProgress(gs)
+	mytask := Task{Title: "Did u study today?", Done: true}
+	checkProgress(mytask)
+
+	if res, err := divide(3.0, 5.0); err != nil {
+		fmt.Println("Divide failed:", err)
+	} else {
+		fmt.Println("The divide result is:", res)
+	}
+
+	if res, err := divide(3.0, 0); err != nil {
+		if errors.Is(err, ErrDivideByZero) {
+			fmt.Println("Matched ErrDivideByZero!")
+		} else {
+			fmt.Println("Divide failed:", err)
+		}
+	} else {
+		fmt.Println("The divide result is:", res)
+	}
 }
 
-type Student struct {
-	Name      string
-	LearnTime float64
-}
-
-func (s Student) IsFinished() bool {
-	return s.LearnTime > 3
-}
-
-// AddTime uses a pointer receiver so the change persists on the caller's Student.
-func (s *Student) AddTime(hours float64) {
-	s.LearnTime += hours
-}
-
-// GoStudent embeds Student to reuse its fields and methods via composition.
-type GoStudent struct {
-	Student
-	CurrentLesson int
-}
-
-func (g *GoStudent) NextLesson() {
-	g.CurrentLesson++
-}
+// --- Lesson 1 & 2 helpers ---
 
 func isFinished(learnTime float64) bool {
 	return learnTime > 3
@@ -100,6 +103,8 @@ func printSum(n int) {
 	}
 	fmt.Println("From 1 plus", n, "=", sumTo(n))
 }
+
+// --- Lesson 3 helpers ---
 
 func sumAll(nums []int) int {
 	sum := 0
@@ -130,4 +135,58 @@ func countWords(words []string) map[string]int {
 		siteMap[word]++
 	}
 	return siteMap
+}
+
+// --- Lesson 4 types and methods ---
+
+type Student struct {
+	Name      string
+	LearnTime float64
+}
+
+func (s Student) IsFinished() bool {
+	return s.LearnTime > 3
+}
+
+// AddTime uses a pointer receiver so the change persists on the caller's Student.
+func (s *Student) AddTime(hours float64) {
+	s.LearnTime += hours
+}
+
+// GoStudent embeds Student to reuse its fields and methods via composition.
+type GoStudent struct {
+	Student
+	CurrentLesson int
+}
+
+func (g *GoStudent) NextLesson() {
+	g.CurrentLesson++
+}
+
+// --- Lesson 5 interfaces and errors ---
+
+type Learner interface {
+	IsFinished() bool
+}
+
+func checkProgress(l Learner) {
+	fmt.Println("Finished?", l.IsFinished())
+}
+
+type Task struct {
+	Title string
+	Done  bool
+}
+
+func (t Task) IsFinished() bool {
+	return t.Done
+}
+
+var ErrDivideByZero = errors.New("cannot divide by zero")
+
+func divide(a, b float64) (float64, error) {
+	if b == 0 {
+		return 0, fmt.Errorf("divide %v by %v: %w", a, b, ErrDivideByZero)
+	}
+	return a / b, nil
 }
