@@ -15,9 +15,9 @@ func main() {
 	printSum(5)
 	printSum(0)
 
-	// Lesson 3: arrays and slices.
+	// Lesson 3: arrays, slices, and maps.
 	numbers := [...]int{2, 7, 1, 8}
-	fmt.Println("The sum of the elements: ", sumAll(numbers[:]))
+	fmt.Println("The sum of the elements:", sumAll(numbers[:]))
 
 	array := []int{3, 1, 4, 1, 5, 9, 2, 6}
 	max, ok := maxNum(array)
@@ -27,23 +27,64 @@ func main() {
 		fmt.Println("The array is empty!")
 	}
 
-	// Lesson 3: create a map and read one value.
 	counts := map[string]int{}
 	counts["go"] = 1
 	fmt.Println(counts["go"])
 
-	// Lesson 3: count how many times each word appears.
 	lang := []string{"go", "rust", "zig", "go", "rust", "zig", "go", "zig", "zig", "rust", "zig", "go"}
 	result := countWords(lang)
 	fmt.Println(result)
+
+	// Lesson 4: structs, methods, and embedding.
+	s := Student{Name: "V", LearnTime: 0}
+	fmt.Println("Student Name is:", s.Name)
+	fmt.Println("Student learn time is:", s.LearnTime)
+
+	s.LearnTime = 2.0
+	fmt.Println("Student learn time is now:", s.LearnTime)
+	fmt.Println("Is the student finished?", s.IsFinished())
+	s.AddTime(2.0)
+	fmt.Println("Student new learn time is:", s.LearnTime)
+	fmt.Println("Is the student finished now?", s.IsFinished())
+
+	fmt.Println("------------------------------------------------------")
+	gs := GoStudent{Name: "V", LearnTime: 5.0, CurrentLesson: 3}
+	gs.AddTime(2.0)
+	gs.NextLesson()
+	fmt.Println(gs.Name)
+	fmt.Println(gs.LearnTime)
+	fmt.Println(gs.IsFinished())
+	fmt.Println(gs.CurrentLesson)
 }
 
-// isFinished reports whether the study time is greater than 3 hours.
+type Student struct {
+	Name      string
+	LearnTime float64
+}
+
+func (s Student) IsFinished() bool {
+	return s.LearnTime > 3
+}
+
+// AddTime uses a pointer receiver so the change persists on the caller's Student.
+func (s *Student) AddTime(hours float64) {
+	s.LearnTime += hours
+}
+
+// GoStudent embeds Student to reuse its fields and methods via composition.
+type GoStudent struct {
+	Student
+	CurrentLesson int
+}
+
+func (g *GoStudent) NextLesson() {
+	g.CurrentLesson++
+}
+
 func isFinished(learnTime float64) bool {
 	return learnTime > 3
 }
 
-// sumTo returns the sum of the integers from 1 to n.
 func sumTo(n int) int {
 	sum := 0
 	for i := 1; i <= n; i++ {
@@ -52,7 +93,6 @@ func sumTo(n int) int {
 	return sum
 }
 
-// printSum prints the sum from 1 to n, or a message if n is less than 1.
 func printSum(n int) {
 	if n < 1 {
 		fmt.Println("n must be greater than 0")
@@ -61,7 +101,6 @@ func printSum(n int) {
 	fmt.Println("From 1 plus", n, "=", sumTo(n))
 }
 
-// sumAll returns the sum of every element in nums.
 func sumAll(nums []int) int {
 	sum := 0
 	for _, v := range nums {
@@ -70,8 +109,7 @@ func sumAll(nums []int) int {
 	return sum
 }
 
-// maxNum returns the largest value in nums.
-// The second result is false when nums is empty.
+// maxNum returns (0, false) when nums is empty to distinguish it from a real max of 0.
 func maxNum(nums []int) (int, bool) {
 	if len(nums) == 0 {
 		return 0, false
@@ -85,11 +123,10 @@ func maxNum(nums []int) (int, bool) {
 	return max, true
 }
 
-// countWords returns how many times each word appears in words.
 func countWords(words []string) map[string]int {
 	siteMap := make(map[string]int)
 	for _, word := range words {
-		// A missing key reads as 0, so the first visit becomes 1.
+		// A missing key yields 0, so the first occurrence becomes 1.
 		siteMap[word]++
 	}
 	return siteMap
